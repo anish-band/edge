@@ -1,19 +1,40 @@
 import { useMemo, useState } from 'react';
+import { generateBets, practiceBetCount } from '../engine/bets';
 import { rngFrom } from '../engine/rng';
 import { TEMPLATES } from '../engine/templates';
-import { navigate } from '../lib/router';
+import { navigate, parsePath, usePath } from '../lib/router';
+import { BetRound } from '../modes/bet/BetRound';
 import { GutRound } from '../modes/gut/GutRound';
 import { Button } from '../ui/controls';
 
-/** Phase 3 practice: endless Gut Checks. (Adaptive difficulty and other modes come later.) */
+type Mode = 'gut' | 'bet';
+const MODES: { id: Mode; label: string }[] = [
+  { id: 'gut', label: 'Gut Check' },
+  { id: 'bet', label: 'Bet Sizing' },
+];
+
 export function Practice() {
+  const { query } = parsePath(usePath());
+  const mode = (query.get('mode') as Mode) || 'gut';
   const [n, setN] = useState(0);
   const [session] = useState(() => String(Date.now()));
-  const problem = useMemo(() => {
-    const rng = rngFrom('practice', session, n);
+  const seed = `${session}:${mode}:${n}`;
+
+  const gut = useMemo(() => {
+    const rng = rngFrom('practice', seed);
     const t = TEMPLATES[Math.floor(rng() * TEMPLATES.length)];
-    return { templateId: t.id, params: t.generate(rng, 0.2 + rng() * 0.6), seed: `${session}:${n}` };
-  }, [session, n]);
+    return { templateId: t.id, params: t.generate(rng, 0.2 + rng() * 0.6) };
+  }, [seed]);
+  const bets = useMemo(() => {
+    const rng = rngFrom('practice-bets', seed);
+    return generateBets(rng, practiceBetCount(rng), 0.5);
+  }, [seed]);
+
+  const next = (
+    <Button variant="primary" className="w-full" onClick={() => setN((x) => x + 1)} data-testid="next">
+      {mode === 'bet' ? 'New bankroll' : 'Next problem'}
+    </Button>
+  );
 
   return (
     <div className="mx-auto max-w-xl space-y-4 px-4 py-5">
@@ -23,16 +44,24 @@ export function Practice() {
         </button>
         <span className="num text-xs text-dim">practice · #{n + 1}</span>
       </header>
-      <GutRound
-        key={problem.seed}
-        {...problem}
-        source="practice"
-        next={
-          <Button variant="primary" className="w-full" onClick={() => setN((x) => x + 1)} data-testid="next">
-            Next problem
-          </Button>
-        }
-      />
+      <nav className="flex gap-2" aria-label="Practice mode">
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => navigate(`/practice?mode=${m.id}`, true)}
+            className="rounded-full border px-3 py-1 text-xs uppercase tracking-wider"
+            style={{ borderColor: m.id === mode ? 'var(--you)' : 'var(--line)', color: m.id === mode ? 'var(--you)' : 'var(--dim)' }}
+          >
+            {m.label}
+          </button>
+        ))}
+      </nav>
+      {mode === 'bet' ? (
+        <BetRound key={seed} bets={bets} seed={seed} source="practice" next={next} />
+      ) : (
+        <GutRound key={seed} {...gut} seed={seed} source="practice" next={next} />
+      )}
     </div>
   );
 }

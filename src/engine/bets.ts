@@ -1,7 +1,7 @@
 /** Bet Sizing: bet generation, Kelly maths, bots and scoring. */
 import { comb, diceSumDist, fmtNum, fmtPct } from './math';
 import { pick, randInt, sampleWithoutReplacement, type Rng } from './rng';
-import type { Step } from './types';
+import type { Recorder, Step } from './types';
 
 export interface BetKind {
   id: string;
@@ -13,7 +13,7 @@ export interface BetKind {
   /** How p is computed, for the why panel. */
   how: string;
   /** One trial of the winning event; used for animation and verification. */
-  simulate(rng: Rng): boolean;
+  simulate(rng: Rng, rec?: Recorder): boolean;
 }
 
 export interface Bet {
@@ -24,8 +24,10 @@ export interface Bet {
   u: number;
 }
 
-function die(rng: Rng): number {
-  return 1 + Math.floor(rng() * 6);
+function die(rng: Rng, rec?: Recorder): number {
+  const f = 1 + Math.floor(rng() * 6);
+  rec?.die(f, 6);
+  return f;
 }
 
 /** All the bet events we know how to describe, with exact probabilities. */
@@ -38,7 +40,11 @@ export function betKinds(): BetKind[] {
       p,
       derived: false,
       how: `Given: p = ${fmtPct(p, 0)}.`,
-      simulate: (rng) => rng() < p,
+      simulate: (rng, rec) => {
+        const w = rng() < p;
+        rec?.token(w ? 'win' : 'lose');
+        return w;
+      },
     });
   }
   const two = diceSumDist(2);
@@ -52,7 +58,7 @@ export function betKinds(): BetKind[] {
       p,
       derived: true,
       how: `${ways} of the 36 outcomes sum to ${k}+, so p = ${ways}/36.`,
-      simulate: (rng) => die(rng) + die(rng) >= k,
+      simulate: (rng, rec) => die(rng, rec) + die(rng, rec) >= k,
     });
   }
   for (let k = 3; k <= 6; k++) {
@@ -63,7 +69,7 @@ export function betKinds(): BetKind[] {
       p,
       derived: true,
       how: `${7 - k} of 6 faces win, so p = ${7 - k}/6.`,
-      simulate: (rng) => die(rng) >= k,
+      simulate: (rng, rec) => die(rng, rec) >= k,
     });
   }
   for (const n of [2, 3, 4]) {
@@ -74,8 +80,8 @@ export function betKinds(): BetKind[] {
       p,
       derived: true,
       how: `1 − (5/6)^${n} = ${fmtNum(p, 3)}.`,
-      simulate: (rng) => {
-        for (let i = 0; i < n; i++) if (die(rng) === 6) return true;
+      simulate: (rng, rec) => {
+        for (let i = 0; i < n; i++) if (die(rng, rec) === 6) return true;
         return false;
       },
     });
@@ -94,7 +100,11 @@ export function betKinds(): BetKind[] {
       p: m / 52,
       derived: true,
       how: `${m} of 52 cards win, so p = ${m}/52.`,
-      simulate: (rng) => test(Math.floor(rng() * 52)),
+      simulate: (rng, rec) => {
+        const c = Math.floor(rng() * 52);
+        rec?.card(c);
+        return test(c);
+      },
     });
   }
   for (const [n, k] of [
@@ -111,9 +121,13 @@ export function betKinds(): BetKind[] {
       p,
       derived: true,
       how: `Count sequences with ${k}+ heads out of 2^${n} = ${2 ** n}: p = ${fmtNum(p * 2 ** n)}/${2 ** n}.`,
-      simulate: (rng) => {
+      simulate: (rng, rec) => {
         let h = 0;
-        for (let i = 0; i < n; i++) if (rng() < 0.5) h++;
+        for (let i = 0; i < n; i++) {
+          const head = rng() < 0.5;
+          rec?.coin(head);
+          if (head) h++;
+        }
         return h >= k;
       },
     });
@@ -124,8 +138,10 @@ export function betKinds(): BetKind[] {
     p: 3 / 51,
     derived: true,
     how: 'Whatever the first card, 3 of the remaining 51 match it: p = 3/51.',
-    simulate: (rng) => {
+    simulate: (rng, rec) => {
       const [a, b] = sampleWithoutReplacement(rng, 52, 2);
+      rec?.card(a);
+      rec?.card(b);
       return a % 13 === b % 13;
     },
   });
@@ -169,6 +185,7 @@ export function generateBets(rng: Rng, count: number, difficulty: number): Bet[]
     if (Math.abs(ev) < 0.03) continue; // too close to call; not a fair test
     if (f > 0.6) continue; // huge edges are unrealistic and boring
     if (ev < -0.5) continue; // obviously terrible
+    if (ev > 1) continue; // free money isn't a sizing question
     const remaining = count - bets.length;
     const needPos = Math.ceil(count / 2) - positives;
     const needNeg = 1 - negatives;
@@ -255,12 +272,31 @@ export function explainBet(bet: Bet, f: number): Step[] {
   } else {
     steps.push({
       text: `Kelly stakes edge ÷ odds: the fraction that maximises long-run growth.`,
-      tex: `f^* = \\frac{bp - q}{b} = \\frac{${fmtNum(ev, 3)}}{${fmtNum(bet.b)}} = ${fmtPct(k)}`,
+      tex: `f^* = \\frac{bp - q}{b} = \\frac{${fmtNum(ev, 3)}}{${fmtNum(bet.b)}} = ${fmtPct(k).replace('%', '\\%')}`,
       key: true,
       value: k,
     });
   }
   return steps;
+}
+
+export type BetTok = { k: 'die'; face: number } | { k: 'coin'; h: boolean } | { k: 'card'; c: number } | { k: 'tok'; label: string };
+
+/** A picture of the bet resolving that agrees with the seeded outcome (rejection-sampled). */
+export function betVisual(bet: Bet, seed: string, rngFactory: (s: string) => Rng): BetTok[] {
+  const win = bet.u < bet.kind.p;
+  const rng = rngFactory(seed);
+  for (let i = 0; i < 500; i++) {
+    const toks: BetTok[] = [];
+    const rec: Recorder = {
+      die: (face) => toks.push({ k: 'die', face }),
+      coin: (h) => toks.push({ k: 'coin', h }),
+      card: (c) => toks.push({ k: 'card', c }),
+      token: (label) => toks.push({ k: 'tok', label }),
+    };
+    if (bet.kind.simulate(rng, rec) === win) return toks;
+  }
+  return [{ k: 'tok', label: win ? 'win' : 'lose' }];
 }
 
 /** Random bet stream for Practice sessions. */
