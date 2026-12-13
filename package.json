@@ -10,7 +10,9 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "preview": "vite preview",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "crowd:mock": "rolldown server/mock.ts --file server/.build/mock.mjs --format esm --platform node && node server/.build/mock.mjs",
+    "crowd:deploy": "cd server && npx wrangler d1 migrations apply edge-crowd --remote && npx wrangler deploy"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.1",

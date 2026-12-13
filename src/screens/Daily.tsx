@@ -12,6 +12,8 @@ import { Button, Pips, type PipInfo } from '../ui/controls';
 import { ROUND_PIPS } from '../ui/pips';
 import { DailyEnd } from './DailyEnd';
 import { bandColor } from '../lib/format';
+import { submitAnswer } from '../lib/crowd';
+import { CrowdPanel } from '../ui/CrowdPanel';
 
 const SLOT_TITLES: Record<RoundRecord['slot'], string> = {
   easy: 'Gut Check · warm-up',
@@ -139,7 +141,9 @@ export function Daily({ dateKey: forced, archive = false }: { dateKey?: string; 
           onCommit={(r) => {
             if (!seenIntro) setSettings({ seenIntro: true });
             commit(index, gutRecord(round.slot, r, getTemplate(round.templateId).answer === 'prob'));
+            if (!archive) void submitAnswer(dateKey, index, r.guess);
           }}
+          afterReveal={(r) => (archive ? null : <CrowdPanel day={dateKey} round={index} isProb={getTemplate(round.templateId).answer === 'prob'} guess={r.guess} trap={round.slot === 'trap'} />)}
           onComplete={(r) => complete(index, gutRecord(round.slot, r, getTemplate(round.templateId).answer === 'prob'))}
           next={nextBtn}
         />
@@ -153,7 +157,8 @@ export function Daily({ dateKey: forced, archive = false }: { dateKey?: string; 
           label={label}
           initialFractions={archive ? undefined : run.pending?.index === index ? run.pending.partial : undefined}
           onBet={(f) => commit(index, { slot: 'bet', points: 0, basePoints: 0 }, f)}
-          onComplete={(r) =>
+          onComplete={(r) => {
+            if (!archive) void submitAnswer(dateKey, index, r.fractions.reduce((a, b) => a + b, 0) / Math.max(1, r.fractions.length));
             complete(index, {
               slot: 'bet',
               points: r.score,
@@ -161,8 +166,8 @@ export function Daily({ dateKey: forced, archive = false }: { dateKey?: string; 
               value: r.fractions.reduce((a, b) => a + b, 0) / Math.max(1, r.fractions.length),
               beatKelly: r.final > r.kellyFinal * 1.0001,
               allInBrokeAt: r.allInBrokeAt,
-            })
-          }
+            });
+          }}
           next={<div className="mt-1">{nextBtn}</div>}
         />
       )}
@@ -173,7 +178,10 @@ export function Daily({ dateKey: forced, archive = false }: { dateKey?: string; 
           seed={seed}
           source={archive ? 'archive' : 'daily'}
           label={label}
-          onCommit={(r) => commit(index, { slot: 'market', points: r.score, basePoints: r.score, value: r.mid })}
+          onCommit={(r) => {
+            commit(index, { slot: 'market', points: r.score, basePoints: r.score, value: r.mid });
+            if (!archive) void submitAnswer(dateKey, index, r.mid);
+          }}
           onComplete={(r) => complete(index, { slot: 'market', points: r.score, basePoints: r.score, value: r.mid })}
           next={nextBtn}
         />

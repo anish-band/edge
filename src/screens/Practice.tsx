@@ -9,6 +9,7 @@ import { pickProblem, type PracticeMode } from '../modes/practicePick';
 import { useProgress } from '../store/progress';
 import { Button } from '../ui/controls';
 import { bandColor } from '../lib/format';
+import { trackEvent } from '../lib/crowd';
 
 const MODES: { id: PracticeMode; label: string }[] = [
   { id: 'mixed', label: 'Mixed' },
@@ -40,6 +41,7 @@ export function Practice() {
 
   const onScore = (points: number) => {
     setScores((s) => (s.length > n ? s : [...s, points]));
+    if ((n + 1) % SESSION === 0) trackEvent('practice_session');
     if (problem.kind === 'gut') setRecent((r) => [problem.templateId, ...r].slice(0, 4));
   };
 

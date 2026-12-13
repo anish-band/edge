@@ -5,6 +5,7 @@ import { useProgress, type Source } from '../../store/progress';
 import { Button } from '../../ui/controls';
 import { GutProblem, type GutResult } from './GutProblem';
 import { makeTwin } from './logic';
+import { trackEvent } from '../../lib/crowd';
 
 function errText(e: number, kind: 'prob' | 'ev'): string {
   return kind === 'prob' ? `${(Math.abs(e) * 100).toFixed(1)} pts` : `${Math.round(Math.abs(e) * 100)}%`;
@@ -84,7 +85,10 @@ export function GutRound({
       <GutProblem templateId={templateId} params={params} seed={seed} bonus={bonus} intro={intro} label={label} onResult={onMain} onCommit={onCommit} afterReveal={afterReveal} />
       {main && !twinOn && (
         <div className="flex flex-col gap-3 pop-in">
-          <Button variant="truth" className="w-full" onClick={() => setTwinOn(true)} data-testid="twin">
+          <Button variant="truth" className="w-full" onClick={() => {
+              setTwinOn(true);
+              trackEvent('twin');
+            }} data-testid="twin">
             Try a twin
           </Button>
           <p className="-mt-1 text-center text-xs text-dim">Same idea, new numbers{source === 'daily' ? '. Unscored' : ''}.</p>
