@@ -1,16 +1,19 @@
 import { useMemo, useState } from 'react';
 import { generateBets, practiceBetCount } from '../engine/bets';
+import { generateMarket } from '../engine/market';
 import { rngFrom } from '../engine/rng';
 import { TEMPLATES } from '../engine/templates';
 import { navigate, parsePath, usePath } from '../lib/router';
 import { BetRound } from '../modes/bet/BetRound';
 import { GutRound } from '../modes/gut/GutRound';
+import { MarketRound } from '../modes/market/MarketRound';
 import { Button } from '../ui/controls';
 
-type Mode = 'gut' | 'bet';
+type Mode = 'gut' | 'bet' | 'market';
 const MODES: { id: Mode; label: string }[] = [
   { id: 'gut', label: 'Gut Check' },
   { id: 'bet', label: 'Bet Sizing' },
+  { id: 'market', label: 'Market' },
 ];
 
 export function Practice() {
@@ -30,9 +33,11 @@ export function Practice() {
     return generateBets(rng, practiceBetCount(rng), 0.5);
   }, [seed]);
 
+  const market = useMemo(() => generateMarket(rngFrom('practice-market', seed), 0.5), [seed]);
+
   const next = (
     <Button variant="primary" className="w-full" onClick={() => setN((x) => x + 1)} data-testid="next">
-      {mode === 'bet' ? 'New bankroll' : 'Next problem'}
+      {mode === 'bet' ? 'New bankroll' : mode === 'market' ? 'Next market' : 'Next problem'}
     </Button>
   );
 
@@ -59,6 +64,8 @@ export function Practice() {
       </nav>
       {mode === 'bet' ? (
         <BetRound key={seed} bets={bets} seed={seed} source="practice" next={next} />
+      ) : mode === 'market' ? (
+        <MarketRound key={seed} round={market} seed={seed} source="practice" next={next} />
       ) : (
         <GutRound key={seed} {...gut} seed={seed} source="practice" next={next} />
       )}

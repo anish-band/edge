@@ -336,7 +336,8 @@ export function evaluateQuote(round: MarketRound, bid: number, ask: number): Mar
   const baselinePnl = (round.noise.length * (ask - bid)) / 2;
   const realizedPnl = trades.reduce((s, t) => s + tradePnl(t, value), 0);
   const shortfall = Math.max(0, baselinePnl - expectedPnl);
-  const score = Math.round(100 * Math.exp(-shortfall / sd));
+  // Penalty scale 2σ: off by 0.25σ ≈ 78 points, 0.5σ ≈ 47, 1σ ≈ 5.
+  const score = Math.round(100 * Math.exp(-shortfall / (2 * sd)));
   return {
     trades,
     ev,
