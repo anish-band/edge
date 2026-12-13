@@ -6,6 +6,7 @@ import { Home } from './screens/Home';
 const Daily = lazy(() => import('./screens/Daily').then((m) => ({ default: m.Daily })));
 const Practice = lazy(() => import('./screens/Practice').then((m) => ({ default: m.Practice })));
 const Archive = lazy(() => import('./screens/Archive').then((m) => ({ default: m.Archive })));
+const Notebook = lazy(() => import('./screens/notebook/Notebook').then((m) => ({ default: m.Notebook })));
 const Styleguide = lazy(() => import('./screens/Styleguide').then((m) => ({ default: m.Styleguide })));
 
 function Route() {
@@ -17,7 +18,9 @@ function Route() {
       return valid ? <Daily key={date} dateKey={date} archive /> : <Daily key="today" />;
     }
     case '/practice':
-      return <Practice />;
+      return <Practice key={query.toString()} />;
+    case '/notebook':
+      return <Notebook />;
     case '/archive':
       return <Archive />;
     case '/styleguide':

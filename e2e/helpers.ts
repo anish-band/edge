@@ -1,9 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 
-/** Play whatever round is on screen in the Daily, then press Next. */
-export async function playRound(page: Page) {
+/** Play whatever problem is on screen (gut / bets / market) up to its reveal. */
+export async function playProblem(page: Page) {
   if (await page.getByTestId('commit').count()) {
     await page.getByTestId('commit').first().click();
+    await expect(page.getByTestId('reveal').first()).toBeVisible();
     await page.getByTestId('reveal').first().click(); // skip animation
     await expect(page.getByTestId('result').first()).toBeVisible();
   } else if (await page.getByTestId('place-bet').count()) {
@@ -16,11 +17,17 @@ export async function playRound(page: Page) {
     await expect(page.getByTestId('bet-summary')).toBeVisible();
   } else if (await page.getByTestId('quote').count()) {
     await page.getByTestId('quote').click();
+    await expect(page.getByTestId('market-reveal')).toBeVisible();
     await page.getByTestId('market-reveal').click();
     await expect(page.getByTestId('market-result')).toBeVisible();
   } else {
     throw new Error('No playable round on screen');
   }
+}
+
+/** Play the Daily round on screen, then press Next. */
+export async function playRound(page: Page) {
+  await playProblem(page);
   await page.getByTestId('next-round').click();
 }
 
