@@ -49,3 +49,33 @@
 - Total Daily time: it should be 3–5 minutes for a real person. Bet Sizing with 8 bets may be the long pole.
 - Does a single Twin feel worth it in the Daily, or do people skip straight to Next?
 - Is the share grid readable in X/iMessage previews?
+
+## After phase 9 (done)
+
+**What's in**
+- Daily (5 rounds, deterministic by UTC date, archive replay, streaks with rest days), Practice (adaptive per-concept Elo,
+  Mixed / Weak Spots / single-mode, concept focus), Notebook (12 concepts, interactive visuals, mastery, calibration bias).
+- 36 problem templates (20 Gut Check, 16 traps), 7 bet kinds, 9 market quantities. Every answer is computed in code and
+  verified by Monte Carlo in `npm test` (200 seeds × 200k trials, within 4 SE). A mutation test confirmed that a 1% error fails.
+- Optional crowd backend (Cloudflare Worker + D1, in-memory mock): histograms in reveals, percentile, trap fall rate,
+  aggregate-only events, rate limiting, no spoilers (stats need your answer first). The game is fully playable with it off.
+- Share text and a 1200×630 card image; OG/Twitter tags; sound (off by default, WebAudio, no assets) and haptics.
+
+**Checks (all passing)**
+- `npm test`: 66 tests. `npm run typecheck`, `npm run lint`: clean. `npm run build`: OK.
+- `npm run e2e`: 5 specs at 375px. Full Daily → share screen (clipboard text + PNG); archive replay; 5 Practice problems →
+  Notebook card unlocked; every Notebook visual renders; the Daily against the seeded mock backend shows crowd data.
+- Lighthouse mobile on `/` (prod build, local): Performance 97, Accessibility 100, Best Practices 100, SEO 91. The only SEO
+  miss was robots.txt falling through to the SPA; a real `public/robots.txt` is now shipped.
+- Landing JS is 76 KB gzipped. KaTeX, modes and the simulation worker are lazy-loaded.
+- Daily length: about 3–4 minutes for a first-time player (two ~40 s Gut Checks, ~60 s of bets, ~40 s market, ~40 s trap).
+
+**Known limits / judgment calls**
+- Scoring calibration (PROB_K=85, EV_K=120) targets ~70 for a sharp player and ~20 for random, using a "sharp" model of
+  σ 0.45 logit / 0.3 log-EV noise (see phase 3 notes). This is tunable in `src/engine/scoring.ts`.
+- The trap pool (16) supports a 14-day no-repeat window. Gut Check (20 templates, 2 per day) repeats a template after about
+  8 days, but always with fresh parameters.
+- Crowd percentiles are computed on read over every answer for that day/round (capped at 200k rows). For very large
+  audiences, cache stats per minute in KV.
+- `server/wrangler.toml` needs a real `database_id` before deploying (README → Deploy).
+- Bet and market crowd histograms are stored but not shown, to keep those reveals uncluttered.

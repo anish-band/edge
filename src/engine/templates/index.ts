@@ -15,6 +15,7 @@ import {
   montyIgnorant,
   montyN,
 } from './traps';
+import { diceDuel, firstPattern } from './traps2';
 import { brokenStick, cappedDoubling, explodingDie, productDice, uniformExtremes, walkDuration } from './classics';
 
 export const TEMPLATES: AnyTemplate[] = [
@@ -53,6 +54,8 @@ export const TEMPLATES: AnyTemplate[] = [
   hospital,
   classSize,
   addingProbs,
+  firstPattern,
+  diceDuel,
 ];
 
 const byId = new Map(TEMPLATES.map((t) => [t.id, t]));

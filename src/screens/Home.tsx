@@ -1,5 +1,5 @@
 import { lazy, useState } from 'react';
-import { dailyPuzzle, dayIndex, todayKey } from '../engine/daily';
+import { dayIndex, todayKey } from '../engine/dates';
 import { navigate } from '../lib/router';
 import { edgeOf, useDaily } from '../store/daily';
 import { useSettings } from '../store/settings';
@@ -21,7 +21,7 @@ export function Home() {
   const [firstVisit] = useState(() => !seenIntro && !run);
   if (firstVisit) return <Daily />;
 
-  const puzzle = dailyPuzzle(today);
+  const puzzleNumber = dayIndex(today) + 1;
   const played = run?.rounds.length ?? 0;
   const finished = run?.finished;
 
@@ -38,14 +38,14 @@ export function Home() {
         <span>
           🔥 <span className="num text-you">{live}</span> <span className="text-dim">day streak</span>
         </span>
-        {streak.freezes > 0 && <span className="text-dim">❄️ {streak.freezes}</span>}
+        {streak.freezes > 0 && <span className="text-dim" title="Rest days banked">☕ {streak.freezes}</span>}
       </div>
 
       <section className="instrument space-y-4 p-5">
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-bold">Today's Daily</h2>
           <span className="num text-xs text-dim">
-            #{puzzle.number} · {today}
+            #{puzzleNumber} · {today}
           </span>
         </div>
         <div className="flex justify-center">

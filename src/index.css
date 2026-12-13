@@ -69,6 +69,11 @@ body,
   height: 100%;
 }
 
+#root {
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-top: env(safe-area-inset-top);
+}
+
 body {
   margin: 0;
   background: var(--ink);
@@ -177,7 +182,7 @@ body::after {
   --btn-edge: #050403;
 }
 .btn-sm {
-  min-height: 36px;
+  min-height: 42px;
   padding: 0 0.8rem;
   font-size: 0.8rem;
   border-radius: 9px;

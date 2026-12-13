@@ -37,6 +37,11 @@ export const sound = {
   rise(ms: number) {
     tone(220, 0, ms / 1000, 0.025, 'triangle', 660);
   },
+  /** End-of-Daily flourish: a short arpeggio that climbs higher for a bigger edge. */
+  finale(edge: number) {
+    const notes = edge >= 400 ? [523, 659, 784, 1047] : edge >= 250 ? [523, 659, 784] : [523, 659];
+    notes.forEach((f, i) => tone(f, 0.35 + i * 0.11, 0.5, 0.04));
+  },
   chime(points: number) {
     const base = points >= 85 ? 880 : points >= 60 ? 784 : points >= 35 ? 659 : 523;
     tone(base, 0, 0.5, 0.05);

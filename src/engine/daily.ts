@@ -4,12 +4,9 @@ import { generateMarket, QUANTITIES, type MarketRound } from './market';
 import { rngFrom, type Rng } from './rng';
 import { GUT_POOL, TRAP_POOL } from './templates';
 import type { JsonParams } from './types';
+import { dayIndex } from './dates';
 
-/** Puzzle #1. */
-export const EPOCH = Date.UTC(2026, 11, 1);
-const DAY_MS = 86_400_000;
-export const REPEAT_WINDOW = 14;
-export const DAILY_BETS = 8;
+export { EPOCH, dateKeyFromIndex, dateKeyUTC, dayIndex, msUntilNextPuzzle, todayKey } from './dates';
 
 export type DailyRound =
   | { mode: 'gut'; slot: 'easy' | 'medium' | 'trap'; templateId: string; params: JsonParams }
@@ -22,22 +19,8 @@ export interface DailyPuzzle {
   rounds: DailyRound[];
 }
 
-export function dateKeyUTC(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
-
-export function dayIndex(dateKey: string): number {
-  const [y, m, d] = dateKey.split('-').map(Number);
-  return Math.round((Date.UTC(y, m - 1, d) - EPOCH) / DAY_MS);
-}
-
-export function dateKeyFromIndex(i: number): string {
-  return dateKeyUTC(new Date(EPOCH + i * DAY_MS));
-}
-
-export function todayKey(now = new Date()): string {
-  return dateKeyUTC(now);
-}
+export const REPEAT_WINDOW = 14;
+export const DAILY_BETS = 8;
 
 /**
  * The longest no-repeat window a pool can sustain while still leaving a few
@@ -124,9 +107,4 @@ export function dailyPuzzle(dateKey: string): DailyPuzzle {
       gut('trap', s.trap, 0.5),
     ],
   };
-}
-
-export function msUntilNextPuzzle(now = new Date()): number {
-  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-  return next - now.getTime();
 }

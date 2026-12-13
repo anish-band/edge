@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { dayIndex } from '../engine/daily';
+import { dayIndex } from '../engine/dates';
 import { load, save } from '../lib/storage';
 
 export const MAX_FREEZES = 2;

@@ -5,6 +5,8 @@ import { bandColor, fmtCountdown } from '../lib/format';
 import { navigate } from '../lib/router';
 import { downloadCard, shareResult, shareText, type CardInput } from '../lib/share';
 import { useCrowd } from '../lib/crowd';
+import { buzz } from '../lib/haptics';
+import { sound } from '../lib/sound';
 import { edgeOf, useDaily, type RoundRecord } from '../store/daily';
 import { useSettings } from '../store/settings';
 import { liveStreak, useStreak } from '../store/streak';
@@ -43,6 +45,12 @@ export function DailyEnd({ dateKey, number, rounds, archive }: { dateKey: string
     if (!archive && isToday) streak.complete(dateKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [archive, isToday, dateKey]);
+  useEffect(() => {
+    sound.finale(edge);
+    buzz([20, 60, 20, 60, 40]);
+    // Once per end screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const update = streak.lastUpdate;
   const shownStreak = archive ? liveStreak(streak, dayIndex(todayKey())) : streak.current;
 
@@ -123,12 +131,12 @@ export function DailyEnd({ dateKey, number, rounds, archive }: { dateKey: string
           </p>
           {update && update.freezesUsed > 0 && (
             <p className="text-sm text-truth">
-              You missed {update.freezesUsed === 1 ? 'a day' : `${update.freezesUsed} days`}. A streak freeze covered it. We all need a night off.
+              You missed {update.freezesUsed === 1 ? 'a day' : `${update.freezesUsed} days`}. A rest day covered it, and your streak lives.
             </p>
           )}
-          {update?.earnedFreeze && <p className="text-sm text-you">A week straight. You earned a streak freeze ({streak.freezes} stored).</p>}
+          {update?.earnedFreeze && <p className="text-sm text-you">Seven days in a row earns a rest day ({streak.freezes} banked).</p>}
           {update?.reset && <p className="text-sm text-dim">New streak. The best ones start at 1.</p>}
-          {!update?.earnedFreeze && streak.freezes > 0 && <p className="text-xs text-dim">❄️ {streak.freezes} freeze{streak.freezes > 1 ? 's' : ''} stored</p>}
+          {!update?.earnedFreeze && streak.freezes > 0 && <p className="text-xs text-dim">☕ {streak.freezes} rest day{streak.freezes > 1 ? 's' : ''} banked</p>}
           {!isToday && <p className="text-xs text-dim">Streaks only count today's puzzle.</p>}
         </section>
       )}
