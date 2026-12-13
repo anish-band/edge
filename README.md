@@ -1,7 +1,7 @@
 # EDGE
 
 A daily game for probability gut-feel. Commit a gut answer, watch a live simulation converge on the truth, and find your edge.
-It covers probability, expected value, bet sizing and market making: the maths behind quant interview prep, learned by playing.
+It covers probability, expected value, bet sizing and market making.
 
 - **Daily**: five rounds, the same for everyone (UTC date): two Gut Checks, Bet Sizing, Make a Market and The Trap.
 - **Practice**: endless and adaptive (per-concept Elo), with Mixed and Weak Spots modes.
