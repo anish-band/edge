@@ -45,6 +45,7 @@ export function MarketRound({
   source,
   label,
   onComplete,
+  onCommit,
   next,
 }: {
   round: Round;
@@ -52,6 +53,7 @@ export function MarketRound({
   source: Source;
   label?: ReactNode;
   onComplete?(r: MarketResultView): void;
+  onCommit?(r: MarketResultView): void;
   next?: ReactNode;
 }) {
   const q = getQuantity(round.quantityId);
@@ -87,6 +89,7 @@ export function MarketRound({
     buzz(15);
     sound.click();
     const r = evaluateQuote(round, bid, ask);
+    onCommit?.({ score: r.score, mid: (bid + ask) / 2 });
     setStage('tape');
     r.trades.forEach((_, k) => timers.current.push(window.setTimeout(() => setTapeShown(k + 1), 350 * (k + 1))));
     const tEnd = 350 * (r.trades.length + 1);

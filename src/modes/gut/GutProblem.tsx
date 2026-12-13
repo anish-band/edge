@@ -46,6 +46,7 @@ export function GutProblem({
   intro = false,
   label,
   onResult,
+  onCommit,
   afterReveal,
   hideWhy = false,
 }: {
@@ -56,6 +57,8 @@ export function GutProblem({
   intro?: boolean;
   label?: ReactNode;
   onResult?(r: GutResult): void;
+  /** Fired at commit, before the reveal: lets the Daily lock the answer in. */
+  onCommit?(r: GutResult): void;
   afterReveal?: (r: GutResult) => ReactNode;
   hideWhy?: boolean;
 }) {
@@ -99,7 +102,9 @@ export function GutProblem({
           ? Math.log(guess / truth)
           : guess - truth;
     const relErr = t.answer === 'prob' ? guess - truth : (guess - truth) / Math.max(1e-9, Math.abs(truth));
-    setResult({ guess, truth, basePoints: base, points: withGutBonus(base, early), early, fell, signedErr, relErr });
+    const r = { guess, truth, basePoints: base, points: withGutBonus(base, early), early, fell, signedErr, relErr };
+    setResult(r);
+    onCommit?.(r);
     setStage('trials');
     runSimulation(templateId, params, seed).then(setPoints);
     for (let i = 1; i <= trials.length; i++) timers.current.push(window.setTimeout(() => setShownTrials(i), i * TRIAL_MS));

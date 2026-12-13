@@ -23,3 +23,29 @@
 - Does the reveal feel good at ~3 s? Is tap-to-skip discoverable?
 - Is the steep probability scoring (85 points per log-odds unit) too harsh near 50%? Guessing 40% when the truth is 50% scores 66.
 - EV inputs on wide ranges (log-scale slider): usable one-handed?
+
+## After phase 6 (Daily mode)
+
+**Done**
+- Bet Sizing and Make a Market are playable in Practice (`/practice?mode=bet|market`).
+- Daily (`/daily`): 5 rounds seeded from the UTC date, with difficulty pips and a 20 s ×1.2 gut bonus on the Gut Check rounds.
+- One attempt per day. Answers persist at *commit*, so reloading during a reveal can't be used to peek and retry,
+  and Bet Sizing resumes at the next unplayed bet.
+- First visit goes straight into round 1 with the single intro line.
+- End screen: swinging edge meter (edge = sum of round points), per-round results, trap verdict, streak and freezes,
+  brag moments with one-tap share, spoiler-free share text (colourblind squares 🟦⬜🟧), a 1200×630 PNG card,
+  countdown to the next puzzle, and "Keep practicing" aimed at the weakest round.
+- Streaks: earn 1 freeze per 7 days (max 2), spent automatically to cover missed days. Unit tested.
+- Archive (`/archive`) replays any past Daily with no streak or crowd effect.
+- OG/Twitter tags and a static `public/og.png`, rendered with the share-card code (`scripts/make-og.mjs`).
+- Playwright: full Daily at 375px reaching a working share screen; archive replay.
+
+**Rough**
+- Percentile and "X% fell for it" are hidden until the crowd backend lands (phase 8).
+- "Keep practicing" passes a concept to Practice, but Practice doesn't filter by it yet (phase 7).
+- Set `VITE_SITE_URL` to the real domain before deploying, or the OG image URLs will be wrong.
+
+**Playtest**
+- Total Daily time: it should be 3–5 minutes for a real person. Bet Sizing with 8 bets may be the long pole.
+- Does a single Twin feel worth it in the Daily, or do people skip straight to Next?
+- Is the share grid readable in X/iMessage previews?

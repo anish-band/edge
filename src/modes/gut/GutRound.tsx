@@ -20,6 +20,7 @@ export function GutRound({
   intro,
   label,
   onComplete,
+  onCommit,
   next,
   afterReveal,
 }: {
@@ -31,6 +32,7 @@ export function GutRound({
   intro?: boolean;
   label?: ReactNode;
   onComplete?(r: GutResult): void;
+  onCommit?(r: GutResult): void;
   /** Rendered once the main problem is revealed (e.g. a Next button). */
   next?: ReactNode;
   afterReveal?: (r: GutResult) => ReactNode;
@@ -79,7 +81,7 @@ export function GutRound({
 
   return (
     <div className="space-y-4">
-      <GutProblem templateId={templateId} params={params} seed={seed} bonus={bonus} intro={intro} label={label} onResult={onMain} afterReveal={afterReveal} />
+      <GutProblem templateId={templateId} params={params} seed={seed} bonus={bonus} intro={intro} label={label} onResult={onMain} onCommit={onCommit} afterReveal={afterReveal} />
       {main && !twinOn && (
         <div className="flex flex-col gap-3 pop-in">
           <Button variant="truth" className="w-full" onClick={() => setTwinOn(true)} data-testid="twin">

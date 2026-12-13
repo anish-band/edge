@@ -41,6 +41,8 @@ export function BetRound({
   source,
   label,
   onComplete,
+  onBet,
+  initialFractions,
   next,
 }: {
   bets: Bet[];
@@ -48,13 +50,16 @@ export function BetRound({
   source: Source;
   label?: ReactNode;
   onComplete?(r: BetResult): void;
+  /** Fired after each stake, so a reload resumes instead of replaying known outcomes. */
+  onBet?(fractions: number[]): void;
+  initialFractions?: number[];
   next?: ReactNode;
 }) {
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(() => Math.min(initialFractions?.length ?? 0, bets.length - 1));
   const [stake, setStake] = useState(0);
-  const [fractions, setFractions] = useState<number[]>([]);
+  const [fractions, setFractions] = useState<number[]>(() => initialFractions ?? []);
   const [resolving, setResolving] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(() => (initialFractions?.length ?? 0) >= bets.length);
   const record = useProgress((s) => s.record);
   const timer = useRef<number | null>(null);
   const reported = useRef(false);
@@ -79,7 +84,9 @@ export function BetRound({
   const place = () => {
     buzz(15);
     sound.click();
-    setFractions((f) => [...f, stake]);
+    const nextF = [...fractions, stake];
+    setFractions(nextF);
+    onBet?.(nextF);
     setResolving(true);
     timer.current = window.setTimeout(advance, 1300);
   };
