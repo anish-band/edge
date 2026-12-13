@@ -105,9 +105,8 @@ export const uniformExtremes = defineTemplate<{ n: number; which: string }>({
       if (u < lo) lo = u;
       if (u > hi) hi = u;
     }
-    const v = 100 * (which === 'max' ? hi : which === 'min' ? lo : hi - lo);
-    rec?.token(fmtNum(v, 1));
-    return v;
+    rec?.token(`${n} draws`);
+    return 100 * (which === 'max' ? hi : which === 'min' ? lo : hi - lo);
   },
   explain({ n, which }) {
     const v = this.exact({ n, which });

@@ -208,9 +208,11 @@ export function Scene({ ill }: { ill: Illustration }) {
       return (
         <svg width="100%" style={{ maxWidth: 240 }} viewBox="0 0 240 30" role="img" aria-label="Stick">
           <rect x={10} y={11} width={220} height={8} rx={3} fill="#a07c4a" />
-          {Array.from({ length: ill.marks ?? 0 }, (_, i) => (
-            <line key={i} x1={10 + ((i + 1) * 220) / ((ill.marks ?? 0) + 1) + (i % 2 ? 18 : -12)} y1={5} x2={10 + ((i + 1) * 220) / ((ill.marks ?? 0) + 1) + (i % 2 ? 18 : -12)} y2={25} stroke="var(--you)" strokeDasharray="2 2" />
-          ))}
+          {Array.from({ length: ill.marks ?? 0 }, (_, i) => {
+            const m = ill.marks ?? 0;
+            const x = 10 + (220 * (i + 1)) / (m + 1) + (((i * 37) % 11) - 5) * (m > 4 ? 0.6 : 2);
+            return <line key={i} x1={x} y1={5} x2={x} y2={25} stroke="var(--you)" strokeDasharray="2 2" />;
+          })}
         </svg>
       );
     case 'test':

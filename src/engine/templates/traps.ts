@@ -224,7 +224,7 @@ export const boyGirl = defineTemplate<{ n: number; info: string }>({
     if (info === 'eldest') {
       return [
         { text: `Careful: the famous version says "at least one". Here you know *which* child is a boy.` },
-        { text: `So the eldest is settled, and the other ${n - 1} are independent coin flips.`, key: true },
+        { text: n === 2 ? `So the eldest is settled, and the other child is an independent coin flip.` : `So the eldest is settled, and the other ${n - 1} are independent coin flips.`, key: true },
         { text: `All of them boys:`, tex: `\\left(\\tfrac12\\right)^{${n - 1}}`, value: 1 / 2 ** (n - 1) },
       ];
     }
